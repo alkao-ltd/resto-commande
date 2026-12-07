@@ -60,9 +60,10 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => "$" + Number(n || 0).toFixed(2);
+const usd = n => "$" + Number(n);
 const DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]];
 
-let user = null, R = null, items = [], orders = [], tab = "dash", ordersFilter = "active", unsubs = [], firstOrders = true;
+let user = null, R = null, P = null, items = [], orders = [], tab = "dash", ordersFilter = "active", unsubs = [], firstOrders = true;
 let tmp = {}; // images en attente
 
 /* ---------- Son + notification ---------- */
@@ -138,7 +139,7 @@ window.resetPw = async () => {
 window.logout = () => signOut(auth);
 
 onAuthStateChanged(auth, async u => {
-  unsubs.forEach(f => f()); unsubs = []; R = null; items = []; orders = []; firstOrders = true;
+  unsubs.forEach(f => f()); unsubs = []; R = null; P = null; items = []; orders = []; firstOrders = true;
   user = u;
   if (!u) return loginScreen("login");
   $("root").innerHTML = '<div class="wrap">Loading…</div>';
@@ -146,6 +147,7 @@ onAuthStateChanged(auth, async u => {
   const snap = await getDoc(ref);
   if (!snap.exists()) await createRestaurant(u);
   unsubs.push(onSnapshot(ref, s => { R = s.data(); if (R) { document.documentElement.style.setProperty("--p", R.primary || "#c8102e"); if (!["info", "hours", "settings"].includes(tab) || !$("view")) shell(); } }));
+  unsubs.push(onSnapshot(doc(db, "config", "pricing_us"), s => { P = s.exists() ? s.data() : {}; if (tab === "sub" && $("view")) view(); }, () => { P = {}; if (tab === "sub" && $("view")) view(); }));
   unsubs.push(onSnapshot(collection(db, "restaurants", u.uid, "items"), s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); if (tab === "menu" && !$("modal").innerHTML) view(); }));
   unsubs.push(onSnapshot(query(collection(db, "restaurants", u.uid, "orders"), orderBy("createdAt", "desc"), limit(150)), s => {
     orders = s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -249,11 +251,13 @@ function banner() {
 function subView() {
   const s = subInfo();
   const st = s.legacy ? "Active" : s.active ? (s.status === "trial" ? "Free trial" : "Active") + " — " + s.days + " day(s) left (until " + s.date.toLocaleDateString() + ")" : "Expired on " + s.date.toLocaleDateString();
+  const Q = P || {};
+  const p1 = Q.price1 || 25, p3 = Q.price3 || 60, u1 = Q.buy1 || BUY_1, u3 = Q.buy3 || BUY_3;
   return '<h2>Subscription</h2><div class="card"><b>Status</b><p>' + esc(st) + '</p></div>' +
     '<div class="card"><b>Activate or renew</b>' +
     '<p class="muted">Buy a plan, then enter the license code you receive by email.</p>' +
-    '<a class="btn" style="display:block;text-align:center;margin-bottom:8px" target="_blank" href="' + esc(BUY_1) + '">Buy 1 month — $25</a>' +
-    '<a class="btn sec" style="display:block;text-align:center" target="_blank" href="' + esc(BUY_3) + '">Buy 3 months — $60</a>' +
+    '<a class="btn" style="display:block;text-align:center;margin-bottom:8px" target="_blank" href="' + esc(u1) + '">Buy 1 month — ' + usd(p1) + '</a>' +
+    '<a class="btn sec" style="display:block;text-align:center" target="_blank" href="' + esc(u3) + '">Buy 3 months — ' + usd(p3) + '</a>' +
     '<p style="margin:14px 0 6px"><b>Have a code?</b></p>' +
     '<input id="lic" placeholder="Paste your license code" autocapitalize="off" autocomplete="off" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin-bottom:8px">' +
     '<button class="btn" id="licBtn" style="width:100%" onclick="redeem()">Activate</button>' +
@@ -445,4 +449,4 @@ window.saveSettings = async () => {
 };
 </script>
 </body>
-</html>
+  </html>
