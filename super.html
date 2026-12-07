@@ -17,6 +17,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,san
 .btn{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:600;background:var(--p);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.gr{background:#2e7d32}.btn.dk{background:#555}.btn.sec{background:#fff;color:var(--p);border:2px solid var(--p)}
 input{width:100%;padding:11px;border:1px solid #cfc8bd;border-radius:10px;font:inherit;margin:4px 0 10px}
+label{font-weight:600;font-size:14px}
 .muted{color:var(--mut);font-size:13px;word-break:break-all}
 .badge{padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}
 .b-trial{background:#f57c00}.b-active{background:#2e7d32}.b-expired,.b-suspended{background:#d32f2f}.b-legacy{background:#777}
@@ -32,13 +33,13 @@ input{width:100%;padding:11px;border:1px solid #cfc8bd;border-radius:10px;font:i
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { collection, getDocs, doc, updateDoc, Timestamp }
+import { collection, getDocs, getDoc, setDoc, doc, updateDoc, Timestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const ADMIN_UID = "FaQEoCRF99eag6xcal35qz1zPdr1";
+const ADMIN_UID = "HY3dsORVthNynbAKfAxsDrkS9bt2";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let list = [], q = "";
+let list = [], q = "", PU = {};
 
 function loginScreen(msg) {
   $("root").innerHTML = '<div class="wrap" style="max-width:380px;margin-top:40px"><div class="card"><h2>Owner Panel</h2>' +
@@ -64,6 +65,7 @@ async function load() {
   $("root").innerHTML = '<div class="wrap">Loading…</div>';
   const s = await getDocs(collection(db, "restaurants"));
   list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  try { const p = await getDoc(doc(db, "config", "pricing_us")); PU = p.exists() ? p.data() : {}; } catch (e) { PU = {}; }
   draw();
 }
 
@@ -78,12 +80,30 @@ function info(r) {
   return { k: s.status === "trial" ? "trial" : "active", label: (s.status === "trial" ? "Trial" : "Active") + " · " + days + " day(s) left · until " + date, left: days };
 }
 
+function pricingCard() {
+  return '<div class="card"><b>Subscription prices (USD)</b>' +
+    '<p class="muted">These prices and links show in each restaurant\'s Subscription tab. Change them here anytime.</p>' +
+    '<label>Price for 1 month ($)</label><input id="pr1" type="number" step="0.01" min="0" value="' + esc(PU.price1 ?? "") + '" placeholder="25">' +
+    '<label>Chariow link — 1 month</label><input id="bu1" type="url" value="' + esc(PU.buy1 ?? "") + '" placeholder="https://...">' +
+    '<label>Price for 3 months ($)</label><input id="pr3" type="number" step="0.01" min="0" value="' + esc(PU.price3 ?? "") + '" placeholder="60">' +
+    '<label>Chariow link — 3 months</label><input id="bu3" type="url" value="' + esc(PU.buy3 ?? "") + '" placeholder="https://...">' +
+    '<button class="btn gr" style="width:100%" onclick="savePricing()">Save prices</button></div>';
+}
+window.savePricing = async () => {
+  const data = {
+    price1: parseFloat($("pr1").value) || 0, buy1: $("bu1").value.trim(),
+    price3: parseFloat($("pr3").value) || 0, buy3: $("bu3").value.trim()
+  };
+  try { await setDoc(doc(db, "config", "pricing_us"), data); PU = data; alert("Prices saved."); } catch (e) { alert("Error: " + e.message); }
+};
+
 function draw() {
   const rows = list.map(r => ({ r, i: info(r) }));
   const cnt = k => rows.filter(x => x.i.k === k).length;
   const f = q.toLowerCase();
   const shown = rows.filter(x => !f || ((x.r.name || "") + " " + (x.r.email || "") + " " + x.r.id).toLowerCase().includes(f));
   let h = '<div class="top"><b>Owner Panel</b><button class="btn dk" onclick="logout()">Log out</button></div><div class="wrap">' +
+    pricingCard() +
     '<div class="grid"><div class="stat"><b>' + rows.length + '</b>Restaurants</div><div class="stat"><b>' + cnt("active") + '</b>Active</div><div class="stat"><b>' + cnt("trial") + '</b>Trial</div><div class="stat"><b>' + (cnt("expired") + cnt("suspended")) + '</b>Expired</div></div>' +
     '<input placeholder="Search name, email or ID" value="' + esc(q) + '" oninput="q=this.value;draw()">';
   shown.forEach(({ r, i }) => {
@@ -121,4 +141,4 @@ window.sus = async id => {
 };
 </script>
 </body>
-  </html>
+</html>
