@@ -1,6 +1,6 @@
 {
-  "name": "RESTO COMMANDE",
-  "short_name": "Resto",
+  "name": "RESTO COMMANDE 🇺🇸",
+  "short_name": "Resto 🇺🇸",
   "start_url": "./admin.html",
   "scope": "./",
   "display": "standalone",
