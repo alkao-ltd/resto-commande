@@ -1,144 +1,159 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Owner Panel | RESTO COMMANDE</title>
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#222">
-<style>
-:root{--p:#c8102e;--bd:#e3ddd2;--mut:#6b6b6b}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f1ec;color:#1f1f1f}
-.top{background:#222;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-.wrap{max-width:900px;margin:0 auto;padding:12px}
-.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.btn{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:600;background:var(--p);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.gr{background:#2e7d32}.btn.dk{background:#555}.btn.sec{background:#fff;color:var(--p);border:2px solid var(--p)}
-input{width:100%;padding:11px;border:1px solid #cfc8bd;border-radius:10px;font:inherit;margin:4px 0 10px}
-label{font-weight:600;font-size:14px}
-.muted{color:var(--mut);font-size:13px;word-break:break-all}
-.badge{padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}
-.b-trial{background:#f57c00}.b-active{background:#2e7d32}.b-expired,.b-suspended{background:#d32f2f}.b-legacy{background:#777}
-.gap>*{margin:6px 6px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
-.stat{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:center}
-.stat b{display:block;font-size:24px;color:var(--p)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LivraGo - Application pour livreurs et chauffeurs : GPS, clients et suivi du patron</title>
+  <meta name="description" content="LivraGo : application pour livreurs et chauffeurs. Clients, GPS de chaque maison, livré et payé, tableau de bord du patron. 7 jours gratuits.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://alkao-ltd.github.io/livrago-app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="LivraGo - Application pour livreurs et chauffeurs : GPS, clients et suivi du patron">
+  <meta property="og:description" content="Notez vos clients, retrouvez chaque maison avec le GPS, suivez livré et payé. Le patron suit son chauffeur. 7 jours gratuits.">
+  <meta property="og:url" content="https://alkao-ltd.github.io/livrago-app/">
+  <meta property="og:image" content="https://alkao-ltd.github.io/livrago-app/logo-vert-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LivraGo",
+    "description": "Application pour les livreurs et les chauffeurs : liste de clients, GPS de maison en maison, suivi livré et payé, résumé de la journée. 7 jours d'essai gratuits.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Android",
+    "inLanguage": "fr",
+    "url": "https://alkao-ltd.github.io/livrago-app/",
+    "offers": { "@type": "AggregateOffer", "lowPrice": "3000", "highPrice": "8000", "priceCurrency": "XOF" }
+  }
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e88e5">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 12px; background: #f4f6f8; }
+    h1 { color: #1e88e5; margin: 0 0 12px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 8px; font-size: 16px; }
+    button { padding: 12px; font-size: 16px; background: #1e88e5; color: #fff; border: 0; border-radius: 6px; }
+    #ajout { width: 100%; }
+    #partage { margin-bottom: 12px; }
+    #partage button { width: 100%; }
+    #lienmsg { margin-top: 6px; font-size: 14px; color: #2e7d32; line-height: 1.4; }
+    #sauvegarde { margin-bottom: 12px; }
+    #sauvegarde button { width: 100%; margin-bottom: 6px; }
+    #savemsg { font-size: 14px; color: #2e7d32; line-height: 1.4; }
+    #reglage { margin-bottom: 12px; font-size: 14px; color: #333; }
+    select { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; margin: 4px 0 8px; background: #fff; border: 1px solid #757575; border-radius: 6px; }
+    .mode { font-size: 14px; color: #333; }
+    .detailmode { font-size: 14px; margin-left: 14px; color: #333; }
+    #apropos { background: #fff; padding: 14px; margin-top: 24px; border-radius: 6px; line-height: 1.6; font-size: 15px; color: #333; }
+    #apropos h2 { color: #1e88e5; font-size: 20px; margin: 0 0 8px; }
+    #apropos h3 { color: #2e7d32; font-size: 16px; margin: 16px 0 4px; }
+    #apropos p { margin: 0 0 8px; }
+    #apropos ul, #apropos ol { margin: 0 0 8px; padding-left: 22px; }
+    #astuce { font-size: 14px; color: #333; background: #fff8e1; border-left: 6px solid #f9a825; padding: 8px 10px; margin-bottom: 12px; border-radius: 6px; line-height: 1.5; }
+    #installzone { display: none; background: #e3f2fd; border-left: 6px solid #1e88e5; padding: 10px; margin-bottom: 12px; border-radius: 6px; line-height: 1.5; }
+    #resume { background: #fff; border-left: 6px solid #2e7d32; padding: 10px; margin-bottom: 12px; border-radius: 6px; line-height: 1.6; }
+    #chargement { padding: 12px; color: #555; }
+    #connexion, #roleBox, #liaisonBox { background: #fff; padding: 12px; margin-bottom: 12px; border-radius: 6px; line-height: 1.5; font-size: 15px; color: #333; }
+    #connexion button, #roleBox button, #liaisonBox button { width: 100%; margin-bottom: 6px; }
+    #connexion h2, #roleBox h2, #liaisonBox h2 { margin: 0 0 8px; color: #1e88e5; font-size: 18px; }
+    .msg { font-size: 14px; line-height: 1.4; margin: 4px 0 8px; color: #c62828; }
+    #tableau { background: #fff; border-left: 6px solid #1e88e5; padding: 12px; margin-bottom: 12px; border-radius: 6px; line-height: 1.6; font-size: 15px; color: #333; }
+    #tableau button { width: 100%; margin-top: 6px; }
+    .code { font-size: 28px; font-weight: bold; letter-spacing: 4px; color: #2e7d32; margin: 4px 0; }
+    .client { background: #fff; padding: 10px; margin-top: 10px; border-radius: 6px; }
+    .client.livre { background: #e8f5e9; }
+    .etat { margin: 6px 0 2px; font-weight: bold; }
+    .pos { margin: 2px 0 6px; font-size: 14px; color: #555; }
+    .boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .boutons button { flex: 1 1 45%; padding: 10px 6px; font-size: 14px; }
+    .rouge { background: #e53935; }
+    .gris { background: #757575; }
+    .vert { background: #2e7d32; }
+    .miniphoto { display: block; max-width: 100%; max-height: 160px; border-radius: 6px; margin: 4px 0 8px; }
+    .miniphoto.grande { max-height: none; }
+    #dashboard { background: #fff; border-left: 6px solid #2e7d32; padding: 12px; margin-bottom: 12px; border-radius: 6px; line-height: 1.6; font-size: 15px; color: #333; }
+    #dashboard h2 { margin: 0 0 8px; color: #2e7d32; font-size: 18px; }
+    #dashboard button { width: 100%; margin-top: 6px; }
+    #resumeDb { background: #f4f6f8; border-left: 6px solid #2e7d32; padding: 10px; margin: 8px 0; border-radius: 6px; line-height: 1.6; }
+    .ligneJour { background: #f4f6f8; padding: 8px 10px; margin-top: 4px; border-radius: 6px; font-size: 14px; }
+  </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="module">
-import { auth, db } from "./firebase.js";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { collection, getDocs, getDoc, setDoc, doc, updateDoc, Timestamp }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <h1>LivraGo</h1>
 
-const ADMIN_UID = "HY3dsORVthNynbAKfAxsDrkS9bt2";
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let list = [], q = "", PU = {};
+  <div id="installzone"></div>
 
-function loginScreen(msg) {
-  $("root").innerHTML = '<div class="wrap" style="max-width:380px;margin-top:40px"><div class="card"><h2>Owner Panel</h2>' +
-    '<input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">' +
-    '<div style="color:#b00020;min-height:18px">' + esc(msg || "") + '</div><button class="btn" style="width:100%" onclick="doLogin()">Log in</button></div></div>';
-}
-window.doLogin = async () => {
-  try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); }
-  catch (e) { loginScreen("Wrong email or password."); }
-};
-window.logout = () => signOut(auth);
+  <div id="partage">
+    <button class="gris" onclick="copierLien()">Copier le lien de LivraGo</button>
+    <div id="lienmsg"></div>
+  </div>
 
-onAuthStateChanged(auth, async u => {
-  if (!u) return loginScreen();
-  if (u.uid !== ADMIN_UID) {
-    $("root").innerHTML = '<div class="wrap"><div class="card"><h3>Access denied</h3><p class="muted">Your ID: ' + esc(u.uid) + '</p><button class="btn dk" onclick="logout()">Log out</button></div></div>';
-    return;
-  }
-  await load();
-});
+  <div id="astuce">Pour installer : touchez les trois points en haut à droite de Chrome, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</div>
 
-async function load() {
-  $("root").innerHTML = '<div class="wrap">Loading…</div>';
-  const s = await getDocs(collection(db, "restaurants"));
-  list = s.docs.map(d => ({ id: d.id, ...d.data() }));
-  try { const p = await getDoc(doc(db, "config", "pricing_us")); PU = p.exists() ? p.data() : {}; } catch (e) { PU = {}; }
-  draw();
-}
+  <div id="chargement">Chargement...</div>
 
-function info(r) {
-  const s = r.sub;
-  if (!s || !s.expiresAt) return { k: "legacy", label: "No limit (legacy)", left: null };
-  const ms = s.expiresAt.toMillis(), left = ms - Date.now();
-  const date = new Date(ms).toLocaleDateString();
-  if (s.status === "suspended") return { k: "suspended", label: "Suspended", left: -1 };
-  if (left <= 0) return { k: "expired", label: "Expired on " + date, left: -1 };
-  const days = Math.ceil(left / 86400000);
-  return { k: s.status === "trial" ? "trial" : "active", label: (s.status === "trial" ? "Trial" : "Active") + " · " + days + " day(s) left · until " + date, left: days };
-}
+  <div id="connexion" style="display:none">
+    <h2>Connexion</h2>
+    <div>Patron : 7 jours gratuits, puis abonnement. Chauffeur : votre patron paie pour vous.</div>
+    <input id="cemail" type="email" placeholder="Votre e-mail" autocomplete="email">
+    <input id="cmdp" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+    <button onclick="seConnecter()">Se connecter</button>
+    <button class="vert" onclick="creerCompte()">Créer mon compte</button>
+    <button class="gris" onclick="mdpOublie()">Mot de passe oublié</button>
+    <div id="cmsg" class="msg"></div>
+  </div>
 
-function pricingCard() {
-  return '<div class="card"><b>Subscription prices (USD)</b>' +
-    '<p class="muted">These prices and links show in each restaurant\'s Subscription tab. Change them here anytime.</p>' +
-    '<label>Price for 1 month ($)</label><input id="pr1" type="number" step="0.01" min="0" value="' + esc(PU.price1 ?? "") + '" placeholder="25">' +
-    '<label>Chariow link — 1 month</label><input id="bu1" type="url" value="' + esc(PU.buy1 ?? "") + '" placeholder="https://...">' +
-    '<label>Price for 3 months ($)</label><input id="pr3" type="number" step="0.01" min="0" value="' + esc(PU.price3 ?? "") + '" placeholder="60">' +
-    '<label>Chariow link — 3 months</label><input id="bu3" type="url" value="' + esc(PU.buy3 ?? "") + '" placeholder="https://...">' +
-    '<button class="btn gr" style="width:100%" onclick="savePricing()">Save prices</button></div>';
-}
-window.savePricing = async () => {
-  const data = {
-    price1: parseFloat($("pr1").value) || 0, buy1: $("bu1").value.trim(),
-    price3: parseFloat($("pr3").value) || 0, buy3: $("bu3").value.trim()
-  };
-  try { await setDoc(doc(db, "config", "pricing_us"), data); PU = data; alert("Prices saved."); } catch (e) { alert("Error: " + e.message); }
-};
+  <div id="roleBox" style="display:none">
+    <h2>Vous êtes ?</h2>
+    <div>Ce choix ne se change plus. Un livreur qui travaille seul choisit Patron.</div>
+    <button class="vert" onclick="choisirRole('patron')">Patron (je paie, ou je livre seul)</button>
+    <button onclick="choisirRole('chauffeur')">Chauffeur (mon patron paie pour moi)</button>
+    <div id="rmsg" class="msg"></div>
+    <button class="gris" onclick="seDeconnecter()">Se déconnecter</button>
+  </div>
 
-function draw() {
-  const rows = list.map(r => ({ r, i: info(r) }));
-  const cnt = k => rows.filter(x => x.i.k === k).length;
-  const f = q.toLowerCase();
-  const shown = rows.filter(x => !f || ((x.r.name || "") + " " + (x.r.email || "") + " " + x.r.id).toLowerCase().includes(f));
-  let h = '<div class="top"><b>Owner Panel</b><button class="btn dk" onclick="logout()">Log out</button></div><div class="wrap">' +
-    pricingCard() +
-    '<div class="grid"><div class="stat"><b>' + rows.length + '</b>Restaurants</div><div class="stat"><b>' + cnt("active") + '</b>Active</div><div class="stat"><b>' + cnt("trial") + '</b>Trial</div><div class="stat"><b>' + (cnt("expired") + cnt("suspended")) + '</b>Expired</div></div>' +
-    '<input placeholder="Search name, email or ID" value="' + esc(q) + '" oninput="q=this.value;draw()">';
-  shown.forEach(({ r, i }) => {
-    h += '<div class="card"><div class="row"><b>' + esc(r.name || "(no name)") + '</b><span class="badge b-' + i.k + '">' + esc(i.k) + '</span></div>' +
-      '<div class="muted">' + esc(r.email || "") + '<br>' + esc(r.id) + '</div><p>' + esc(i.label) + '</p><div class="gap">' +
-      '<button class="btn gr" onclick="ext(\'' + r.id + '\',1)">+1 month</button>' +
-      '<button class="btn gr" onclick="ext(\'' + r.id + '\',3)">+3 months</button>' +
-      '<button class="btn sec" onclick="sus(\'' + r.id + '\')">Suspend</button>' +
-      '<a class="btn dk" target="_blank" href="index.html?r=' + esc(r.id) + '">Open page</a></div></div>';
-  });
-  $("root").innerHTML = h + '</div>';
-}
-Object.defineProperty(window, "q", { get: () => q, set: v => q = v });
-window.draw = draw;
+  <div id="liaisonBox" style="display:none">
+    <h2>Code de votre patron</h2>
+    <div>Demandez à votre patron son code de liaison (6 caractères), puis écrivez-le ici.</div>
+    <input id="lcode" maxlength="6" placeholder="Code (exemple : K7M4P2)" style="text-transform:uppercase">
+    <div class="pos">En validant le code, vous acceptez que votre patron voie vos livraisons, votre argent par jour, vos photos et votre dernière position.</div>
+    <button class="vert" onclick="lier()">Valider le code</button>
+    <div id="lmsg" class="msg"></div>
+    <button class="gris" onclick="seDeconnecter()">Se déconnecter</button>
+  </div>
 
-window.ext = async (id, months) => {
-  const r = list.find(x => x.id === id);
-  if (!confirm("Add " + months + " month(s) to " + (r.name || id) + "?")) return;
-  const cur = r.sub && r.sub.expiresAt ? r.sub.expiresAt.toMillis() : 0;
-  const keep = r.sub && r.sub.status !== "suspended" && cur > Date.now();
-  const d = new Date(keep ? cur : Date.now());
-  d.setMonth(d.getMonth() + months);
-  try {
-    await updateDoc(doc(db, "restaurants", id), { sub: { status: "active", plan: months + "m", expiresAt: Timestamp.fromDate(d) } });
-    await load();
-  } catch (e) { alert("Error: " + e.message); }
-};
-window.sus = async id => {
-  const r = list.find(x => x.id === id);
-  if (!confirm("Suspend " + (r.name || id) + "?")) return;
-  try {
-    await updateDoc(doc(db, "restaurants", id), { sub: { status: "suspended", plan: (r.sub && r.sub.plan) || "", expiresAt: Timestamp.fromMillis(Date.now() - 1000) } });
-    await load();
-  } catch (e) { alert("Error: " + e.message); }
-};
-</script>
-</body>
-</html>
+  <div id="tableau" style="display:none"></div>
+
+  <div id="dashboard" style="display:none"></div>
+
+  <div id="app" style="display:none">
+    <div id="sauvegarde">
+      <button class="vert" onclick="sauvegarder()">Sauvegarder mes clients (WhatsApp, Facebook...)</button>
+      <button class="gris" onclick="document.getElementById('fichier').click()">Restaurer mes clients</button>
+      <input id="fichier" type="file" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="restaurer(this)">
+      <div id="savemsg"></div>
+    </div>
+
+    <input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="traiterPhoto(this)">
+
+    <div id="reglage">
+      <label for="pays">Mon pays (pour les modes de paiement) :</label>
+      <select id="pays" onchange="changerPays(this.value)"></select>
+    </div>
+
+    <div id="resume"></div>
+
+    <input id="nom" placeholder="Nom du client">
+    <input id="adresse" placeholder="Adresse">
+    <input id="tel" type="tel" placeholder="Téléphone">
+    <input id="produit" placeholder="Quoi livrer ?">
+    <input id="montant" type="number" inputmode="numeric" placeholder="Montant (FCFA)">
+    <button id="ajout" onclick="ajouter()">Ajouter le client</button>
+
+    <div id="liste"></div>
+  </div>
+
+  <section id="apropos">
+    <h2>LivraGo : l'application pour les livreurs et les chauffeurs</h2>
+    <p>LivraGo aide les livreurs qui font beaucoup de livraisons par jour (eau en sachet, boissons, ramassage d'ordures et autres) à ne plus se perdre de maison en maison. Elle sert aussi aux chauffeurs qui font de longs voyages entre pays de l'UEMOA.</p>
