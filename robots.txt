@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /resto-commande/admin.html
+Disallow: /resto-commande/super.html
+
+Sitemap: https://alkao-ltd.github.io/resto-commande/sitemap.xml
