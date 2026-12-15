@@ -52,7 +52,7 @@ label{font-weight:600;font-size:14px}
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, onSnapshot, query, orderBy, limit, writeBatch, serverTimestamp, Timestamp }
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, onSnapshot, query, orderBy, limit, writeBatch, serverTimestamp, Timestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -65,6 +65,9 @@ const DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu
 
 let user = null, R = null, P = null, items = [], orders = [], tab = "dash", ordersFilter = "active", unsubs = [], firstOrders = true;
 let tmp = {}; // images en attente
+const BOSS_UID = "HY3dsORVthNynbAKfAxsDrkS9bt2";
+let bossList = null, bossLoading = false;
+const isBoss = () => !!user && user.uid === BOSS_UID;
 
 /* ---------- Son + notification ---------- */
 let actx;
@@ -107,9 +110,7 @@ window.imgPicked = async (inp, key, maxW, q, prevId) => {
   if (!inp.files[0]) return;
   try { tmp[key] = await pickImage(inp.files[0], maxW, q); $(prevId).src = tmp[key]; $(prevId).style.display = "block"; }
   catch (e) { alert("Could not read this image."); }
-};
-
-/* ---------- Authentification ---------- */
+};/* ---------- Authentification ---------- */
 function loginScreen(mode) {
   $("root").innerHTML = '<div class="login card"><h1 style="text-align:center">🍔 RESTO COMMANDE</h1>' +
     '<p class="muted" style="text-align:center">' + (mode === "signup" ? "Create your restaurant account" : "Restaurant owner login") + '</p>' +
@@ -139,7 +140,7 @@ window.resetPw = async () => {
 window.logout = () => signOut(auth);
 
 onAuthStateChanged(auth, async u => {
-  unsubs.forEach(f => f()); unsubs = []; R = null; P = null; items = []; orders = []; firstOrders = true;
+  unsubs.forEach(f => f()); unsubs = []; R = null; P = null; items = []; orders = []; firstOrders = true; bossList = null;
   user = u;
   if (!u) return loginScreen("login");
   $("root").innerHTML = '<div class="wrap">Loading…</div>';
@@ -147,7 +148,7 @@ onAuthStateChanged(auth, async u => {
   const snap = await getDoc(ref);
   if (!snap.exists()) await createRestaurant(u);
   unsubs.push(onSnapshot(ref, s => { R = s.data(); if (R) { document.documentElement.style.setProperty("--p", R.primary || "#c8102e"); if (!["info", "hours", "settings"].includes(tab) || !$("view")) shell(); } }));
-  unsubs.push(onSnapshot(doc(db, "config", "pricing_us"), s => { P = s.exists() ? s.data() : {}; if (tab === "sub" && $("view")) view(); }, () => { P = {}; if (tab === "sub" && $("view")) view(); }));
+  unsubs.push(onSnapshot(doc(db, "config", "pricing_us"), s => { P = s.exists() ? s.data() : {}; if ((tab === "sub" || tab === "boss") && $("view")) view(); }, () => { P = {}; if ((tab === "sub" || tab === "boss") && $("view")) view(); }));
   unsubs.push(onSnapshot(collection(db, "restaurants", u.uid, "items"), s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); if (tab === "menu" && !$("modal").innerHTML) view(); }));
   unsubs.push(onSnapshot(query(collection(db, "restaurants", u.uid, "orders"), orderBy("createdAt", "desc"), limit(150)), s => {
     orders = s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -207,19 +208,20 @@ async function createRestaurant(u) {
     b.set(doc(collection(db, "restaurants", u.uid, "items")), { category, name, description, price, sizes, extras, image: "", available: true });
   });
   await b.commit();
-}
-
-/* ---------- Structure ---------- */
+  }/* ---------- Structure ---------- */
 const TABS = [["dash", "Dashboard"], ["orders", "Orders"], ["menu", "Manage Menu"], ["info", "Edit Restaurant Information"], ["hours", "Opening Hours"], ["settings", "Restaurant Settings"], ["sub", "Subscription"]];
+const tabsList = () => isBoss() ? [...TABS, ["boss", "Owner"]] : TABS;
+const locked = k => !subInfo().active && !(k === "boss" && isBoss());
 function shell() {
   if (!R) return;
-  if (!subInfo().active) tab = "sub";
+  if (tab === "boss" && !isBoss()) tab = "dash";
+  if (locked(tab)) tab = "sub";
   $("root").innerHTML = '<div class="top"><b>🍔 ' + esc(R.name) + '</b><button class="btn sm dk" onclick="logout()">Log out</button></div>' +
-    '<div class="nav">' + TABS.map(([k, n]) => '<button id="t_' + k + '" class="' + (tab === k ? "on" : "") + '" onclick="goTab(\'' + k + '\')">' + n + '<span id="b_' + k + '"></span></button>').join("") + '</div>' +
+    '<div class="nav">' + tabsList().map(([k, n]) => '<button id="t_' + k + '" class="' + (tab === k ? "on" : "") + '" onclick="goTab(\'' + k + '\')">' + n + '<span id="b_' + k + '"></span></button>').join("") + '</div>' +
     '<div class="wrap" id="view"></div>';
   view(); badge();
 }
-window.goTab = k => { if (!subInfo().active) k = "sub"; tab = k; tmp = {}; document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.id === "t_" + k)); view(); };
+window.goTab = k => { if (locked(k)) k = "sub"; tab = k; tmp = {}; document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.id === "t_" + k)); view(); };
 function badge() {
   const el = $("b_orders"); if (!el) return;
   const n = orders.filter(o => o.status === "new").length;
@@ -227,8 +229,8 @@ function badge() {
 }
 function view() {
   const v = $("view"); if (!v || !R) return;
-  if (!subInfo().active && tab !== "sub") tab = "sub";
-  v.innerHTML = banner() + ({ dash, orders: ordersView, menu: menuView, info: infoView, hours: hoursView, settings: settingsView, sub: subView }[tab])();
+  if (locked(tab)) tab = "sub";
+  v.innerHTML = banner() + ({ dash, orders: ordersView, menu: menuView, info: infoView, hours: hoursView, settings: settingsView, sub: subView, boss: bossView }[tab])();
 }
 
 /* ---------- Abonnement ---------- */
@@ -314,9 +316,7 @@ function ordersView() {
 }
 window.ordersFilter = "active"; Object.defineProperty(window, "ordersFilter", { get: () => ordersFilter, set: v => ordersFilter = v });
 window.view = view;
-window.setStatus = (id, status) => updateDoc(doc(db, "restaurants", user.uid, "orders", id), { status });
-
-/* ---------- Menu ---------- */
+window.setStatus = (id, status) => updateDoc(doc(db, "restaurants", user.uid, "orders", id), { status });/* ---------- Menu ---------- */
 function menuView() {
   const cats = R.categories || [];
   let h = '<div class="row"><h2 style="margin:0">Manage Menu</h2><button class="btn" onclick="editItem()">+ Add dish</button></div><br>';
@@ -447,6 +447,63 @@ window.saveSettings = async () => {
   if (!settings.pickup && !settings.delivery) return alert("Enable at least Pickup or Delivery.");
   try { await saveR({ settings }); alert("Saved."); } catch (e) { alert(e.message); }
 };
+
+/* ---------- Owner (reserved to the owner account) ---------- */
+const subMs = r => { const s = r.sub; return s && s.expiresAt ? (s.expiresAt.toMillis ? s.expiresAt.toMillis() : Number(s.expiresAt)) : 0; };
+window.loadBoss = async () => {
+  if (bossLoading) return; bossLoading = true;
+  try {
+    const s = await getDocs(collection(db, "restaurants"));
+    bossList = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { bossList = []; alert("Could not load restaurants: " + e.message); }
+  bossLoading = false;
+  if (tab === "boss" && $("view")) view();
+};
+window.refreshBoss = () => { bossList = null; view(); };
+function bossView() {
+  if (!isBoss()) return '<div class="card">Not allowed.</div>';
+  const Q = P || {};
+  let h = '<h2>Owner</h2><div class="card"><b>Subscription prices (USD)</b>' +
+    '<p class="muted">Shown to restaurants in their Subscription tab.</p>' +
+    '<label>1 month — price ($)</label><input id="bp1" type="number" min="0" step="0.01" value="' + esc(Q.price1 ?? 25) + '">' +
+    '<label>1 month — Chariow buy link</label><input id="bl1" value="' + esc(Q.buy1 || BUY_1) + '">' +
+    '<label>3 months — price ($)</label><input id="bp3" type="number" min="0" step="0.01" value="' + esc(Q.price3 ?? 60) + '">' +
+    '<label>3 months — Chariow buy link</label><input id="bl3" value="' + esc(Q.buy3 || BUY_3) + '">' +
+    '<button class="btn" style="width:100%" onclick="savePricing()">Save prices</button></div>';
+  h += '<div class="row"><h3>Restaurants' + (bossList ? " (" + bossList.length + ")" : "") + '</h3><button class="btn sm dk" onclick="refreshBoss()">Refresh</button></div>';
+  if (bossList === null) { loadBoss(); return h + '<div class="card muted">Loading…</div>'; }
+  if (!bossList.length) return h + '<div class="card muted">No restaurants.</div>';
+  [...bossList].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))).forEach(r => {
+    const s = r.sub, ms = subMs(r), left = ms - Date.now();
+    const st = !s ? "No subscription data" : left > 0 ? (s.status === "trial" ? "Trial" : "Active") + " — " + Math.ceil(left / 86400000) + " day(s) left" : (s.status === "suspended" ? "Suspended" : "Expired");
+    h += '<div class="card"><b>' + esc(r.name || "(no name)") + '</b><div class="muted">' + esc(r.email || "") + (r.phone ? " · " + esc(r.phone) : "") + '</div>' +
+      '<p>' + esc(st) + (ms ? ' <span class="muted">(until ' + new Date(ms).toLocaleDateString() + ')</span>' : '') + '</p><div class="gap">' +
+      '<button class="btn sm gr" onclick="bossAdd(\'' + r.id + '\',1)">+1 month</button>' +
+      '<button class="btn sm" onclick="bossAdd(\'' + r.id + '\',3)">+3 months</button>' +
+      '<button class="btn sm sec" onclick="bossSuspend(\'' + r.id + '\')">Suspend</button></div></div>';
+  });
+  return h;
+}
+window.savePricing = async () => {
+  const data = { price1: parseFloat($("bp1").value) || 0, buy1: $("bl1").value.trim(), price3: parseFloat($("bp3").value) || 0, buy3: $("bl3").value.trim() };
+  if (!data.price1 || !data.price3) return alert("Enter both prices.");
+  try { await setDoc(doc(db, "config", "pricing_us"), data, { merge: true }); alert("Prices saved."); } catch (e) { alert("Could not save: " + e.message); }
+};
+window.bossAdd = async (id, n) => {
+  const r = (bossList || []).find(x => x.id === id); if (!r) return;
+  const d = new Date(Math.max(Date.now(), subMs(r))); d.setMonth(d.getMonth() + n);
+  try {
+    await updateDoc(doc(db, "restaurants", id), { "sub.status": "active", "sub.plan": n + "m", "sub.expiresAt": Timestamp.fromMillis(d.getTime()) });
+    bossList = null; view();
+  } catch (e) { alert("Could not update: " + e.message); }
+};
+window.bossSuspend = async id => {
+  if (!confirm("Suspend this restaurant? Its ordering page will be paused.")) return;
+  try {
+    await updateDoc(doc(db, "restaurants", id), { "sub.status": "suspended", "sub.expiresAt": Timestamp.fromMillis(Date.now() - 1000) });
+    bossList = null; view();
+  } catch (e) { alert("Could not update: " + e.message); }
+};
 </script>
 </body>
-  </html>
+</html>
